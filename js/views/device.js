@@ -109,7 +109,7 @@ const WLED_SETUP = {
 
 // Step 3 differs by what the firmware does once installed: ESPHome devices are
 // adopted through the ESPHome integration and Device Builder, WLED devices through
-// the WLED integration and the WLED web UI, the Game Day Scoreboard is set up on
+// the WLED integration and the WLED web UI, Apollo Automation Pulse is set up on
 // the panel's own device page (Home Assistant optional), and standalone builds
 // (no network at all, like the ornaments' stock firmware) have nothing to add.
 function stepThreeHtml(device, platform) {
@@ -118,14 +118,14 @@ function stepThreeHtml(device, platform) {
         <h2><span class="num">3</span> Connect it and pick your team</h2>
         <p>When the install finishes, the installer offers to put the panel on your Wi-Fi (it only
            joins 2.4 GHz networks). If you skip that, point your phone's camera at the QR code on the
-           panel to join its <strong>Game Day</strong> hotspot, like <code>Game Day 2f6a70</code>, and
+           panel to join its <strong>Apollo Pulse</strong> hotspot, like <code>Apollo Pulse 2f6a70</code>, and
            pick your network on the page that opens. Once it's on your Wi-Fi, the panel shows a new QR
            code and its address, like <code>gameday-2f6a70.local</code>: scan the code with a phone on
            the same Wi-Fi or open the address in a browser, tap <strong>Change team</strong>, and you're
            done. No app needed. <span class="done-check">✓</span></p>
         <details class="customize">
           <summary>Using Home Assistant?</summary>
-          <p>Nothing about the scoreboard needs Home Assistant. If you use it, the panel appears under
+          <p>Nothing about the panel needs Home Assistant. If you use it, the panel appears under
              <strong>Settings → Devices &amp; services</strong> as a discovered <strong>ESPHome</strong>
              device; click <strong>Configure</strong> to add it. To go back to WLED later, install a
              WLED firmware from this page.</p>
