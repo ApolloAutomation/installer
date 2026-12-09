@@ -406,16 +406,16 @@ test('step 3 names each WLED board\'s own hotspot and keeps the setup card M-1-o
   await expect(done).not.toContainText('Take control');
 });
 
-test('step 3 walks a Game Day Scoreboard install through Wi-Fi and picking a team', async ({ page }) => {
+test('step 3 walks an Apollo Automation Pulse install through Wi-Fi and picking a team', async ({ page }) => {
   const d = registry.devices.find((x) => x.platforms && x.platforms.stable
     && Object.values(x.platforms.stable).includes('gameday'));
-  test.skip(!d, 'no Game Day Scoreboard variant in registry');
+  test.skip(!d, 'no Apollo Automation Pulse variant in registry');
   const variant = Object.keys(d.platforms.stable).find((v) => d.platforms.stable[v] === 'gameday');
   await page.goto(`/#/${d.id}`);
   await page.locator(`#variant-seg button[data-variant="${variant}"]`).click();
   const done = page.locator('#step-done');
   await expect(done.locator('h2')).toContainText('pick your team');
-  await expect(done).toContainText('Game Day');
+  await expect(done).toContainText('Apollo Pulse');
   await expect(done).toContainText('gameday-');
   await expect(done).toContainText('Change team');
   // Neither the WLED hotspot nor the ESPHome "Take control" path applies.
@@ -523,7 +523,7 @@ test('device config: download uses the real filename', async ({ page }) => {
 });
 
 test('device config: no section for a variant without a config, and it appears for one with', async ({ page }) => {
-  // Configs are per variant (the M-1's WLED builds have none, its Game Day build does),
+  // Configs are per variant (the M-1's WLED builds have none, its Apollo Automation Pulse build does),
   // so look for a default selection without one rather than a device without any.
   const d = registry.devices.find((x) => !defaultSel(x).url);
   test.skip(!d, 'every default selection has a config');
