@@ -92,7 +92,7 @@ function wledVariantFor(device, channel) {
 }
 
 const PULSE_TROUBLESHOOTING =
-  'https://apolloautomation.github.io/gameday-scoreboard-main/docs/help/troubleshooting/';
+  'https://wiki.apolloautomation.com/products/m1/pulse/help/troubleshooting/';
 
 // Optional per-variant explanation shown under the variant toggle, same
 // `channel -> variant -> text` shape as `repos`/`installers`. Registry content,
@@ -270,9 +270,10 @@ export function renderDevice(el, device) {
       guide: wikiFor(device, channel, variant),
       wledVariant: wledVariantFor(device, channel),
     });
-    const where = hasOwnWiki(device, channel, variant) ? '' : ' on the wiki';
+    const guide = wikiFor(device, channel, variant);
+    const where = new URL(guide).hostname === 'wiki.apolloautomation.com' ? ' on the wiki' : '';
     guideSlot.innerHTML =
-      `<a href="${wikiFor(device, channel, variant)}">Full ${device.name} setup guide${where} →</a>`;
+      `<a href="${guide}">Full ${device.name} setup guide${where} →</a>`;
   }
 
   function renderLinks() {
