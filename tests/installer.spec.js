@@ -432,7 +432,8 @@ test('step 3 walks an Apollo Automation Pulse install through Wi-Fi and picking 
   await expect(done.locator('details', { hasText: 'Want WLED back?' })).toHaveCount(0);
   const help = done.locator('.need-help');
   await expect(help).toBeVisible();
-  await expect(help.locator('a', { hasText: 'Troubleshooting' })).toHaveAttribute('href', /troubleshooting/);
+  await expect(help.locator('a', { hasText: 'Troubleshooting' })).toHaveAttribute('href',
+    'https://wiki.apolloautomation.com/products/m1/pulse/help/troubleshooting/');
   // Neither the WLED hotspot nor the ESPHome "Take control" path applies.
   await expect(done).not.toContainText('4.3.2.1');
   await expect(done).not.toContainText('Take control');
@@ -459,6 +460,8 @@ test('setup-guide links follow a per-variant wikis override', async ({ page }) =
   await page.locator(`#variant-seg button[data-variant="${own}"]`).click();
   await expect(header).toHaveAttribute('href', guide);
   await expect(doneLink).toHaveAttribute('href', guide);
+  const onWiki = new URL(guide).hostname === 'wiki.apolloautomation.com';
+  await expect(doneLink).toHaveText(`Full ${d.name} setup guide${onWiki ? ' on the wiki' : ''} →`);
   await expect(page.locator('.need-help a', { hasText: 'Step-by-step install guide' }))
     .toHaveAttribute('href', guide);
   if (d.config && d.config.stable && d.config.stable[own]) {
