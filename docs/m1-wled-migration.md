@@ -26,7 +26,7 @@ back to the ESPHome instructions whenever that variant is selected, and stays WL
 
 Because the default variant has no classic installer page of its own, the M-1 page now loads with
 the "Classic installer" link hidden and the header GitHub link pointing at WLED-M1; both come
-back when a 14.5.1 variant is selected.
+back when a 14.5.1 variant is selected (the Apollo Automation Pulse choice keeps it hidden).
 
 Rev6 owners already on WLED-MM 14.5.1 can OTA to 16.0.1 with the M-1_ota.bin app-only image
 (same partition table preserves settings). Rev4 owners must not: M-1_ota.bin uses the Rev6
@@ -46,9 +46,11 @@ from the latest GitHub release, so the 16MB image never enters git history.
 
 The M-1 also offers **Apollo Automation Pulse (formerly Game Day Scoreboard, Rev6 only)**, an ESPHome sports scoreboard and display firmware from
 ApolloAutomation/gameday-scoreboard-main. It flashes that repo's `firmware/moonhub75/` release
-manifest, the build its DIY installer page (`install/diy/`) offers for the M-1. One build covers
+manifest, the M-1's build of that firmware. This installer is the M-1's only install page for it,
+so its `installers` entry is `null` and the "Classic installer" link stays hidden for that choice;
+the repo's own install page is for boards people build themselves. One build covers
 one panel or two side by side (the panel count is picked on the panel's device page). Its
-`platforms` entry is `gameday`, so step 3 walks through Wi-Fi (the installer's prompt or the
+`platforms` entry is `pulse`, so step 3 walks through Wi-Fi (the installer's prompt or the
 "Apollo Pulse xxxxxx" hotspot) and picking a team at `gameday-xxxxxx.local`, with Home Assistant
 optional. The variant follows the repo's releases: its manifest only exists once a release is
 tagged on that repo's `main`.
