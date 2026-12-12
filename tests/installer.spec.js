@@ -416,7 +416,8 @@ test('step 3 walks an Apollo Automation Pulse install through Wi-Fi and picking 
   const done = page.locator('#step-done');
   await expect(done.locator('h2')).toContainText('pick your team');
   await expect(done).toContainText('Apollo Pulse');
-  await expect(done).toContainText('gameday-');
+  await expect(done).toContainText('192.168.4.1');
+  await expect(done).toContainText('To control it, open');
   await expect(done).toContainText('Change team');
   await expect(done).toContainText('Visit Device');
   await expect(done).toContainText('Matrix');
@@ -426,7 +427,8 @@ test('step 3 walks an Apollo Automation Pulse install through Wi-Fi and picking 
     ((d.platforms.stable[v]) || d.platform) === 'wled');
   const back = done.locator('p.hint', { hasText: 'Want WLED back?' });
   await expect(back).toBeVisible();
-  await expect(back.locator('strong')).toHaveText(wled);
+  await expect(back.locator('strong').first()).toHaveText(wled);
+  await expect(back).toContainText('Erase device');
   await expect(done.locator('details', { hasText: 'Want WLED back?' })).toHaveCount(0);
   const help = done.locator('.need-help');
   await expect(help).toBeVisible();
