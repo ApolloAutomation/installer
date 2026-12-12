@@ -75,6 +75,25 @@ function classicInstallerFor(device, channel, variant) {
   return map && variant in map ? map[variant] : device.githubPagesInstaller;
 }
 
+// Per-variant setup guide; falls back to the device wiki.
+function wikiFor(device, channel, variant) {
+  const map = device.wikis && device.wikis[channel];
+  return (map && map[variant]) || device.wiki;
+}
+
+function hasOwnWiki(device, channel, variant) {
+  return wikiFor(device, channel, variant) !== device.wiki;
+}
+
+// First WLED build on this channel, for the way back.
+function wledVariantFor(device, channel) {
+  return Object.keys(device.firmware[channel])
+    .find((v) => platformFor(device, channel, v) === 'wled');
+}
+
+const PULSE_TROUBLESHOOTING =
+  'https://apolloautomation.github.io/gameday-scoreboard-main/docs/help/troubleshooting/';
+
 // Optional per-variant explanation shown under the variant toggle, same
 // `channel -> variant -> text` shape as `repos`/`installers`. Registry content,
 // so it is trusted HTML like `description`.
@@ -112,23 +131,30 @@ const WLED_SETUP = {
 // the WLED integration and the WLED web UI, Apollo Automation Pulse is set up on
 // the panel's own device page (Home Assistant optional), and standalone builds
 // (no network at all, like the ornaments' stock firmware) have nothing to add.
-function stepThreeHtml(device, platform) {
+function stepThreeHtml(device, platform, { guide, wledVariant } = {}) {
   if (platform === 'gameday') {
     return `
         <h2><span class="num">3</span> Connect it and pick your team</h2>
-        <p>When the install finishes, the installer offers to put the panel on your Wi-Fi (it only
-           joins 2.4 GHz networks). If you skip that, point your phone's camera at the QR code on the
-           panel to join its <strong>Apollo Pulse</strong> hotspot, like <code>Apollo Pulse 2f6a70</code>, and
-           pick your network on the page that opens. Once it's on your Wi-Fi, the panel shows a new QR
-           code and its address, like <code>gameday-2f6a70.local</code>: scan the code with a phone on
-           the same Wi-Fi or open the address in a browser, tap <strong>Change team</strong>, and you're
-           done. No app needed. <span class="done-check">✓</span></p>
+        <p>When the install finishes, click <strong>Next</strong>. The installer offers to put the panel
+           on your Wi-Fi (it only joins 2.4 GHz networks): pick your network, type its password and click
+           <strong>Connect</strong>. When it says <strong>Device connected to the network!</strong>, click
+           <strong>Visit Device</strong> to open the panel's device page, tap <strong>Change team</strong>,
+           and you're done. No app needed. <span class="done-check">✓</span></p>
+        <p>No Wi-Fi step? Point your phone's camera at the QR code on the panel to join its
+           <strong>Apollo Pulse</strong> hotspot, like <code>Apollo Pulse 2f6a70</code>, and pick your
+           network on the page that opens. Once it's on your Wi-Fi, the panel shows a new QR code and its
+           address, like <code>gameday-2f6a70.local</code>: scan the code with a phone on the same Wi-Fi
+           or open the address in a browser.</p>
+        <p>Is your panel bigger than one 64x64? On the device page, open <strong>Setup</strong> and
+           pick its size under <strong>Matrix</strong>.</p>
+        ${wledVariant ? `<p class="hint">Want WLED back? Pick <strong>${wledVariant}</strong> above and install again.</p>` : ''}
+        <p class="hint need-help">Need help? <a href="${guide || device.wiki}">Step-by-step install guide</a>
+           · <a href="${PULSE_TROUBLESHOOTING}">Troubleshooting</a></p>
         <details class="customize">
           <summary>Using Home Assistant?</summary>
           <p>Nothing about the panel needs Home Assistant. If you use it, the panel appears under
              <strong>Settings → Devices &amp; services</strong> as a discovered <strong>ESPHome</strong>
-             device; click <strong>Configure</strong> to add it. To go back to WLED later, install a
-             WLED firmware from this page.</p>
+             device; click <strong>Configure</strong> to add it.</p>
         </details>`;
   }
   if (platform === 'standalone') {
@@ -226,7 +252,7 @@ export function renderDevice(el, device) {
 
       <section class="step" id="step-done">
         <div id="step3-slot"></div>
-        <p><a href="${device.wiki}">Full ${device.name} setup guide on the wiki →</a></p>
+        <p id="guide-slot"></p>
       </section>
     </div>`;
 
@@ -235,16 +261,23 @@ export function renderDevice(el, device) {
   const installSlot = el.querySelector('#install-slot');
   const linksSlot = el.querySelector('#links-slot');
   const stepThreeSlot = el.querySelector('#step3-slot');
+  const guideSlot = el.querySelector('#guide-slot');
 
   function renderStepThree() {
-    stepThreeSlot.innerHTML = stepThreeHtml(device, platformFor(device, channel, variant));
+    stepThreeSlot.innerHTML = stepThreeHtml(device, platformFor(device, channel, variant), {
+      guide: wikiFor(device, channel, variant),
+      wledVariant: wledVariantFor(device, channel),
+    });
+    const where = hasOwnWiki(device, channel, variant) ? '' : ' on the wiki';
+    guideSlot.innerHTML =
+      `<a href="${wikiFor(device, channel, variant)}">Full ${device.name} setup guide${where} →</a>`;
   }
 
   function renderLinks() {
     const repo = repoFor(device, channel, variant);
     const classic = classicInstallerFor(device, channel, variant);
     const parts = [
-      `<a href="${device.wiki}">Setup guide</a>`,
+      `<a href="${wikiFor(device, channel, variant)}">Setup guide</a>`,
       `<a href="https://github.com/${repo}">GitHub</a>`,
     ];
     if (classic) parts.push(`<a href="${classic}">Classic installer</a>`);
@@ -397,7 +430,8 @@ export function renderDevice(el, device) {
         <p class="config-hint">The ESPHome config for the <strong>${variant}</strong> variant
           (<code>${filename}</code>). It pulls in other files from the same folder, so build it
           from a copy of the whole folder, not this file alone. The
-          <a href="${device.wiki}">${device.name} wiki</a> has the setup steps.</p>
+          <a href="${wikiFor(device, channel, variant)}">${hasOwnWiki(device, channel, variant)
+            ? 'install guide' : `${device.name} wiki`}</a> has the setup steps.</p>
         <pre class="config-yaml"><code>Loading config…</code></pre>
         <div class="config-actions">
           <button class="config-download" disabled>Download .yaml</button>
