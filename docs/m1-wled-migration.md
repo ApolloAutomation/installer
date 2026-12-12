@@ -44,7 +44,7 @@ from the latest GitHub release, so the 16MB image never enters git history.
 
 ## Apollo Automation Pulse
 
-The M-1 also offers **Apollo Automation Pulse (Rev6 only)**, an ESPHome sports scoreboard and display firmware from
+The M-1 also offers **Apollo Automation Pulse (formerly Game Day Scoreboard, Rev6 only)**, an ESPHome sports scoreboard and display firmware from
 ApolloAutomation/gameday-scoreboard-main. It flashes that repo's `firmware/moonhub75/` release
 manifest, the build its DIY installer page (`install/diy/`) offers for the M-1. One build covers
 one panel or two side by side (the panel count is picked on the panel's device page). Its
