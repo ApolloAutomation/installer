@@ -302,6 +302,31 @@ def check_installers_shape(installers, firmware, dev_id):
                 errs.append(f"{dev_id} installers {channel}/{variant}: no such firmware variant")
     return errs
 
+def check_wikis_shape(wikis, firmware, dev_id):
+    """Validate the optional `wikis` map (channel -> variant -> https URL).
+
+    Network-free. `wikis` absent (None) is valid. It overrides the device-level
+    `wiki` for the setup-guide links, so every value must be an https URL (no
+    null: a variant without its own guide is simply left out), and every
+    variant key must exist in `firmware[channel]`. Returns a list of errors.
+    """
+    errs = []
+    if wikis is None:
+        return errs
+    if not isinstance(wikis, dict):
+        errs.append(f"{dev_id} wikis: not an object")
+        return errs
+    for channel, variants in wikis.items():
+        if not isinstance(variants, dict):
+            errs.append(f"{dev_id} wikis {channel}: not an object")
+            continue
+        for variant, url in variants.items():
+            if not isinstance(url, str) or not url.startswith("https://"):
+                errs.append(f"{dev_id} wikis {channel}/{variant}: not an https URL")
+            if variant not in firmware.get(channel, {}):
+                errs.append(f"{dev_id} wikis {channel}/{variant}: no such firmware variant")
+    return errs
+
 def check_variant_notes_shape(notes, firmware, dev_id):
     """Validate the optional `variantNotes` map (channel -> variant -> text).
 
@@ -443,6 +468,7 @@ def main(argv=None):
         errors.extend(check_repos_shape(dev.get("repos"), firmware, dev_id))
         errors.extend(check_variant_notes_shape(dev.get("variantNotes"), firmware, dev_id))
         errors.extend(check_installers_shape(dev.get("installers"), firmware, dev_id))
+        errors.extend(check_wikis_shape(dev.get("wikis"), firmware, dev_id))
         errors.extend(check_platform(dev.get("platform"), dev_id))
         errors.extend(check_platforms_shape(dev.get("platforms"), firmware, dev_id))
         if offline:
@@ -468,6 +494,14 @@ def main(argv=None):
         wiki = dev.get("wiki")
         if isinstance(wiki, str) and not head_ok(wiki):
             errors.append(f"{dev_id} wiki unreachable: {wiki}")
+        wikis = dev.get("wikis")
+        if isinstance(wikis, dict):
+            for channel, variants in wikis.items():
+                if not isinstance(variants, dict):
+                    continue
+                for variant, wurl in variants.items():
+                    if isinstance(wurl, str) and not head_ok(wurl):
+                        errors.append(f"{dev_id} wikis {channel}/{variant}: unreachable: {wurl}")
     if errors:
         print(f"FAILED — {len(errors)} problem(s):")
         for e in errors:
