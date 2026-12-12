@@ -277,6 +277,34 @@ class InstallersShapeChecks(unittest.TestCase):
         self.assertTrue(any("no such firmware variant" in e for e in errs), errs)
 
 
+class WikisShapeChecks(unittest.TestCase):
+    FW = {"stable": {"v16": "https://x/m.json", "pulse": "https://y/m.json"}}
+
+    def test_absent_ok(self):
+        self.assertEqual(vr.check_wikis_shape(None, self.FW, "dev"), [])
+
+    def test_url_override_ok(self):
+        wikis = {"stable": {"pulse": "https://example.com/docs/"}}
+        self.assertEqual(vr.check_wikis_shape(wikis, self.FW, "dev"), [])
+
+    def test_not_dict_errors(self):
+        errs = vr.check_wikis_shape([], self.FW, "dev")
+        self.assertTrue(any("wikis" in e for e in errs), errs)
+
+    def test_channel_not_dict_errors(self):
+        errs = vr.check_wikis_shape({"stable": "x"}, self.FW, "dev")
+        self.assertTrue(any("stable" in e for e in errs), errs)
+
+    def test_non_https_or_null_errors(self):
+        for bad in ("http://x", "not-a-url", None, 5):
+            errs = vr.check_wikis_shape({"stable": {"pulse": bad}}, self.FW, "dev")
+            self.assertTrue(any("https URL" in e for e in errs), (bad, errs))
+
+    def test_variant_not_in_firmware_errors(self):
+        errs = vr.check_wikis_shape({"stable": {"ghost": "https://x/"}}, self.FW, "dev")
+        self.assertTrue(any("no such firmware variant" in e for e in errs), errs)
+
+
 class VariantNotesShapeChecks(unittest.TestCase):
     FW = {"stable": {"Smart (Wi-Fi)": "https://x/m.json", "Basic (No Wi-Fi)": "https://y/m.json"}}
 
