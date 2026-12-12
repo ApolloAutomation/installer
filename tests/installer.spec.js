@@ -418,12 +418,54 @@ test('step 3 walks an Apollo Automation Pulse install through Wi-Fi and picking 
   await expect(done).toContainText('Apollo Pulse');
   await expect(done).toContainText('gameday-');
   await expect(done).toContainText('Change team');
+  await expect(done).toContainText('Visit Device');
+  await expect(done).toContainText('Matrix');
+  // The way back to WLED is visible, not inside the Home Assistant details.
+  const wled = Object.keys(d.firmware.stable).find((v) =>
+    ((d.platforms.stable[v]) || d.platform) === 'wled');
+  const back = done.locator('p.hint', { hasText: 'Want WLED back?' });
+  await expect(back).toBeVisible();
+  await expect(back.locator('strong')).toHaveText(wled);
+  await expect(done.locator('details', { hasText: 'Want WLED back?' })).toHaveCount(0);
+  const help = done.locator('.need-help');
+  await expect(help).toBeVisible();
+  await expect(help.locator('a', { hasText: 'Troubleshooting' })).toHaveAttribute('href', /troubleshooting/);
   // Neither the WLED hotspot nor the ESPHome "Take control" path applies.
   await expect(done).not.toContainText('4.3.2.1');
   await expect(done).not.toContainText('Take control');
   // Switching back to a WLED build brings the WLED steps back.
   await page.locator(`#variant-seg button[data-variant="${Object.keys(d.firmware.stable)[0]}"]`).click();
   await expect(done).toContainText('4.3.2.1');
+});
+
+test('setup-guide links follow a per-variant wikis override', async ({ page }) => {
+  const d = registry.devices.find((x) => x.wikis && x.wikis.stable);
+  test.skip(!d, 'no device with a per-variant wiki');
+  const own = Object.keys(d.wikis.stable)[0];
+  const guide = d.wikis.stable[own];
+  const first = Object.keys(d.firmware.stable)[0];
+  test.skip(first === own, 'the default variant has its own wiki');
+  await page.goto(`/#/${d.id}`);
+  const header = page.locator('.links a', { hasText: 'Setup guide' });
+  const doneLink = page.locator('#guide-slot a');
+
+  await expect(header).toHaveAttribute('href', d.wiki);
+  await expect(doneLink).toHaveAttribute('href', d.wiki);
+  await expect(doneLink).toHaveText(`Full ${d.name} setup guide on the wiki →`);
+
+  await page.locator(`#variant-seg button[data-variant="${own}"]`).click();
+  await expect(header).toHaveAttribute('href', guide);
+  await expect(doneLink).toHaveAttribute('href', guide);
+  await expect(page.locator('.need-help a', { hasText: 'Step-by-step install guide' }))
+    .toHaveAttribute('href', guide);
+  if (d.config && d.config.stable && d.config.stable[own]) {
+    await expect(page.locator('.config-hint a')).toHaveAttribute('href', guide);
+  }
+
+  // And back to the device wiki.
+  await page.locator(`#variant-seg button[data-variant="${first}"]`).click();
+  await expect(header).toHaveAttribute('href', d.wiki);
+  await expect(doneLink).toHaveAttribute('href', d.wiki);
 });
 
 test('step 3 follows a per-variant platform override', async ({ page }) => {
