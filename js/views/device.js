@@ -132,7 +132,7 @@ const WLED_SETUP = {
 // the panel's own device page (Home Assistant optional), and standalone builds
 // (no network at all, like the ornaments' stock firmware) have nothing to add.
 function stepThreeHtml(device, platform, { guide, wledVariant } = {}) {
-  if (platform === 'gameday') {
+  if (platform === 'pulse') {
     return `
         <h2><span class="num">3</span> Connect it and pick your team</h2>
         <p>When the install finishes, click <strong>Next</strong>. The installer offers to put the panel
