@@ -408,9 +408,9 @@ test('step 3 names each WLED board\'s own hotspot and keeps the setup card M-1-o
 
 test('step 3 walks an Apollo Automation Pulse install through Wi-Fi and picking a team', async ({ page }) => {
   const d = registry.devices.find((x) => x.platforms && x.platforms.stable
-    && Object.values(x.platforms.stable).includes('gameday'));
+    && Object.values(x.platforms.stable).includes('pulse'));
   test.skip(!d, 'no Apollo Automation Pulse variant in registry');
-  const variant = Object.keys(d.platforms.stable).find((v) => d.platforms.stable[v] === 'gameday');
+  const variant = Object.keys(d.platforms.stable).find((v) => d.platforms.stable[v] === 'pulse');
   await page.goto(`/#/${d.id}`);
   await page.locator(`#variant-seg button[data-variant="${variant}"]`).click();
   const done = page.locator('#step-done');
@@ -420,6 +420,7 @@ test('step 3 walks an Apollo Automation Pulse install through Wi-Fi and picking 
   await expect(done).toContainText('Change team');
   await expect(done).toContainText('Visit Device');
   await expect(done).toContainText('Matrix');
+  await expect(page.locator('.links a', { hasText: 'Classic installer' })).toHaveCount(0);
   // The way back to WLED is visible, not inside the Home Assistant details.
   const wled = Object.keys(d.firmware.stable).find((v) =>
     ((d.platforms.stable[v]) || d.platform) === 'wled');
