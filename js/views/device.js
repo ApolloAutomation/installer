@@ -140,14 +140,16 @@ function stepThreeHtml(device, platform, { guide, wledVariant } = {}) {
            <strong>Connect</strong>. When it says <strong>Device connected to the network!</strong>, click
            <strong>Visit Device</strong> to open the panel's device page, tap <strong>Change team</strong>,
            and you're done. No app needed. <span class="done-check">✓</span></p>
-        <p>No Wi-Fi step? Point your phone's camera at the QR code on the panel to join its
-           <strong>Apollo Pulse</strong> hotspot, like <code>Apollo Pulse 2f6a70</code>, and pick your
-           network on the page that opens. Once it's on your Wi-Fi, the panel shows a new QR code and its
-           address, like <code>gameday-2f6a70.local</code>: scan the code with a phone on the same Wi-Fi
-           or open the address in a browser.</p>
+        <p>No Wi-Fi step? The panel shows two steps. Join its <strong>Apollo Pulse</strong> hotspot,
+           like <code>Apollo Pulse 2f6a70</code>, from your phone's Wi-Fi list, then pick your network on
+           the page that opens, or open <code>192.168.4.1</code> (the code on the panel opens it too).
+           Once it's on your Wi-Fi, the panel says <strong>To control it, open</strong> and its IP
+           address, like <code>192.168.1.50</code>: type that into a browser on the same Wi-Fi, or scan
+           the code.</p>
         <p>Is your panel bigger than one 64x64? On the device page, open <strong>Setup</strong> and
            pick its size under <strong>Matrix</strong>.</p>
-        ${wledVariant ? `<p class="hint">Want WLED back? Pick <strong>${wledVariant}</strong> above and install again.</p>` : ''}
+        ${wledVariant ? `<p class="hint">Want WLED back? Pick <strong>${wledVariant}</strong> above, install again,
+           and tick <strong>Erase device</strong> when asked.</p>` : ''}
         <p class="hint need-help">Need help? <a href="${guide || device.wiki}">Step-by-step install guide</a>
            · <a href="${PULSE_TROUBLESHOOTING}">Troubleshooting</a></p>
         <details class="customize">
